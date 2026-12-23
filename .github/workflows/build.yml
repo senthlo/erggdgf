@@ -6,8 +6,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cmake -B build -A x64
-      - run: cmake —build build —config Release —parallel
+      - run: cmake --build build --config Release --target AnimeVox_VST3 --parallel
+      - name: Find plugin
+        shell: pwsh
+        run: |
+          $p = Get-ChildItem build -Recurse -Directory -Filter *.vst3 | Select-Object -First 1
+          if (-not $p) { Write-Error "VST3 not found"; exit 1 }
+          Write-Host $p.FullName
+          New-Item -ItemType Directory out
+          Copy-Item $p.FullName out -Recurse
       - uses: actions/upload-artifact@v4
         with:
           name: AnimeVox-VST3
-          path: build/AnimeVox_artefacts/Release/VST3/
+          path: out/
